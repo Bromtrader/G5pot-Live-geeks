@@ -1,13 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Play, ExternalLink, Search, Radio, X } from "lucide-react";
+import { Play, X, Maximize2, Search, Radio, ExternalLink } from "lucide-react";
 import type { Episode } from "@/lib/types";
 import { usePlayer } from "./PlayerContext";
 import EpisodeTape from "./EpisodeTape";
 import { Reveal, StaggerGroup, StaggerItem } from "./MotionPrimitives";
 
 export default function EpisodesArchive({ episodes }: { episodes: Episode[] }) {
-  const { play } = usePlayer();
+  const { inlineId, playInline, stopInline, play, setExpanded } = usePlayer();
   const [query, setQuery] = useState("");
   const [featuredErr, setFeaturedErr] = useState(false);
 
@@ -19,12 +19,13 @@ export default function EpisodesArchive({ episodes }: { episodes: Episode[] }) {
 
   const featured = !query.trim() ? filtered[0] : null;
   const archive = featured ? filtered.slice(1) : filtered;
+  const featuredPlaying = featured ? inlineId === featured.id : false;
 
   return (
     <>
       <div className="episode-toolbar">
         <p className="eyebrow">
-          Showing {filtered.length} of {episodes.length} · Newest First
+          Showing {filtered.length} of {episodes.length} · Watch Inline
         </p>
 
         <div className="search-box">
@@ -55,36 +56,68 @@ export default function EpisodesArchive({ episodes }: { episodes: Episode[] }) {
         </div>
       </div>
 
-      {/* Featured Latest Episode */}
+      {/* Featured Latest Episode with Inline On-Site YouTube Player */}
       {featured && (
         <Reveal>
-          <article className="episode-featured glass" style={{ marginBottom: "2.5rem" }}>
+          <article
+            className={`episode-featured glass ${featuredPlaying ? "tape-card-playing" : ""}`}
+            style={{ marginBottom: "2.5rem" }}
+          >
             <div className="episode-featured-media">
-              {featured.thumbnail && !featuredErr ? (
-                <img
-                  src={featured.thumbnail}
-                  alt={featured.title}
-                  referrerPolicy="no-referrer"
-                  className="tape-thumb"
-                  onError={() => setFeaturedErr(true)}
-                />
+              {featuredPlaying ? (
+                featured.placeholder ? (
+                  <div className="tape-thumb-empty">
+                    <Radio size={28} opacity={0.5} />
+                    <span>Preview unavailable for placeholder</span>
+                    <a
+                      href={featured.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-glass btn-sm"
+                      style={{ marginTop: "0.5rem" }}
+                    >
+                      Open Channel <ExternalLink size={12} />
+                    </a>
+                  </div>
+                ) : (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${featured.id}?autoplay=1&playsinline=1&rel=0`}
+                    title={featured.title}
+                    className="tape-embed-iframe"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                )
               ) : (
-                <div className="tape-thumb-empty">
-                  <Radio size={28} opacity={0.45} />
-                  <span>Featured Broadcast</span>
-                </div>
+                <>
+                  {featured.thumbnail && !featuredErr ? (
+                    <img
+                      src={featured.thumbnail}
+                      alt={featured.title}
+                      referrerPolicy="no-referrer"
+                      className="tape-thumb"
+                      onError={() => setFeaturedErr(true)}
+                    />
+                  ) : (
+                    <div className="tape-thumb-empty">
+                      <Radio size={28} opacity={0.45} />
+                      <span>Featured Broadcast</span>
+                    </div>
+                  )}
+                  <div className="tape-thumb-scrim" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="tape-play-overlay"
+                    onClick={() => playInline(featured)}
+                    aria-label={`Watch featured episode: ${featured.title}`}
+                  >
+                    <span className="tape-play-circle" style={{ width: 66, height: 66 }}>
+                      <Play size={22} fill="currentColor" style={{ marginLeft: 3 }} />
+                    </span>
+                  </button>
+                </>
               )}
-              <div className="tape-thumb-scrim" aria-hidden="true" />
-              <button
-                type="button"
-                className="tape-play-overlay"
-                onClick={() => play(featured)}
-                aria-label={`Play featured episode: ${featured.title}`}
-              >
-                <span className="tape-play-circle" style={{ width: 66, height: 66 }}>
-                  <Play size={22} fill="currentColor" style={{ marginLeft: 3 }} />
-                </span>
-              </button>
             </div>
 
             <div className="episode-featured-body">
@@ -113,27 +146,42 @@ export default function EpisodesArchive({ episodes }: { episodes: Episode[] }) {
                     maxWidth: "46ch",
                   }}
                 >
-                  Direct from the G5POT LIVE YouTube channel (@hhthepriest). Press play to open the persistent broadcast dock.
+                  Powered by YouTube (@hhthepriest) and streamed right inside G5POT LIVE. Play inline here or expand into the floating player dock while browsing.
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.9rem" }}>
+                {featuredPlaying ? (
+                  <button
+                    type="button"
+                    className="btn btn-glass"
+                    onClick={stopInline}
+                  >
+                    <X size={14} />
+                    Close Video
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => playInline(featured)}
+                  >
+                    <Play size={14} fill="currentColor" />
+                    Watch Episode
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  className="btn btn-primary"
-                  onClick={() => play(featured)}
+                  className="btn btn-glass"
+                  onClick={() => {
+                    play(featured);
+                    setExpanded(true);
+                  }}
                 >
-                  <Play size={14} fill="currentColor" />
-                  Play Episode
+                  <Maximize2 size={13} />
+                  Expand Player
                 </button>
-                <a
-                  href={featured.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="section-link"
-                >
-                  YouTube <ExternalLink size={13} />
-                </a>
               </div>
             </div>
           </article>

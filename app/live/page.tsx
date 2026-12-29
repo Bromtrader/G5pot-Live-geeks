@@ -115,14 +115,18 @@ export default function LivePage() {
               className={`console-waveform ${isStreamLive ? "active" : ""}`}
               aria-hidden="true"
             >
-              {Array.from({ length: 48 }).map((_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    animationDelay: `${(i % 16) * 110}ms`,
-                  }}
-                />
-              ))}
+              {Array.from({ length: 48 }).map((_, i) => {
+                const isAccent = i % 7 === 3 || (i >= 18 && i <= 26 && i % 2 === 0);
+                return (
+                  <span
+                    key={i}
+                    className={isAccent ? "console-wave-accent" : undefined}
+                    style={{
+                      animationDelay: `${(i % 16) * 110}ms`,
+                    }}
+                  />
+                );
+              })}
             </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem" }}>

@@ -257,14 +257,15 @@ export default function BroadcastHero({ episodeCount }: { episodeCount: number }
               const cursorBoost = prefersReduced ? 0 : Math.exp(-dist * dist * 16) * 0.26;
               const wave = prefersReduced ? 0 : Math.sin(phase * 2.1 + i * 0.55) * 0.12;
               const scaleY = Math.max(0.12, Math.min(0.92, base + wave + cursorBoost));
+              const isRedPeak = (i >= 16 && i <= 21 && i % 2 === 0) || scaleY > 0.78;
               return (
                 <span
                   key={i}
-                  className="hero-wave-bar"
+                  className={`hero-wave-bar ${isRedPeak ? "hero-wave-bar-accent" : ""}`}
                   style={{
                     height: "74%",
                     transform: `scaleY(${scaleY.toFixed(3)})`,
-                    opacity: (0.26 + scaleY * 0.52).toFixed(2),
+                    opacity: (0.28 + scaleY * 0.55).toFixed(2),
                   }}
                 />
               );

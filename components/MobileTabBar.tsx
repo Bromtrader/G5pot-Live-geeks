@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { CHANNELS } from "./DesktopNav";
+import { triggerBroadcastLoader } from "./BroadcastLoader";
 
 const TABS = [
   { label: "Home", href: "/", Icon: Home },
@@ -60,6 +61,7 @@ export default function MobileTabBar() {
       const next = CHANNELS[idx + (dx < 0 ? 1 : -1)];
       if (next) {
         haptic();
+        triggerBroadcastLoader(next.href);
         router.push(next.href);
       }
     };
@@ -146,7 +148,7 @@ export default function MobileTabBar() {
       <div className="mobile-tabbar-shell">
         <nav className="mobile-tabbar" aria-label="Mobile channels">
           {TABS.map(({ label, href, Icon }) => {
-            const active = path === href;
+            const active = path === href && !more;
             return (
               <Link
                 key={href}
@@ -154,8 +156,20 @@ export default function MobileTabBar() {
                 onClick={haptic}
                 className={`mobile-tab ${active ? "active" : ""}`}
               >
-                <Icon size={18} strokeWidth={active ? 2.2 : 1.7} />
-                <span>{label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="mobile-tab-liquid"
+                    className="mobile-tab-liquid"
+                    transition={{
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 24,
+                      mass: 0.75,
+                    }}
+                  />
+                )}
+                <Icon size={18} strokeWidth={active ? 2.2 : 1.7} style={{ position: "relative", zIndex: 1 }} />
+                <span style={{ position: "relative", zIndex: 1 }}>{label}</span>
               </Link>
             );
           })}
@@ -168,8 +182,22 @@ export default function MobileTabBar() {
             }}
             aria-expanded={more}
           >
-            {more ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={1.7} />}
-            <span>More</span>
+            {more && (
+              <motion.span
+                layoutId="mobile-tab-liquid"
+                className="mobile-tab-liquid"
+                transition={{
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 24,
+                  mass: 0.75,
+                }}
+              />
+            )}
+            <span style={{ position: "relative", zIndex: 1, display: "inline-flex" }}>
+              {more ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={1.7} />}
+            </span>
+            <span style={{ position: "relative", zIndex: 1 }}>More</span>
           </button>
         </nav>
       </div>

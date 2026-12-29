@@ -40,21 +40,32 @@ export default function DesktopNav() {
             {CHANNELS.map((c) => {
               const active = path === c.href;
               return (
-                <Link
+                <motion.div
                   key={c.href}
-                  href={c.href}
-                  className={`nav-link ${active ? "active" : ""}`}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                  style={{ display: "inline-flex" }}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      className="nav-active-bg"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className="nav-num">{c.n}</span>
-                  <span>{c.label}</span>
-                </Link>
+                  <Link
+                    href={c.href}
+                    className={`nav-link ${active ? "active" : ""} ${c.href === "/live" ? "nav-link-live" : ""}`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-active-liquid"
+                        className="nav-active-bg"
+                        transition={{
+                          type: "spring",
+                          stiffness: 290,
+                          damping: 22,
+                          mass: 0.72,
+                        }}
+                      />
+                    )}
+                    <span className="nav-num">{c.n}</span>
+                    <span>{c.label}</span>
+                  </Link>
+                </motion.div>
               );
             })}
           </nav>

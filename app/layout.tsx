@@ -10,6 +10,8 @@ import MobileTabBar from "@/components/MobileTabBar";
 import PlayerDock from "@/components/PlayerDock";
 import { PlayerProvider } from "@/components/PlayerContext";
 import { PageTransition } from "@/components/MotionPrimitives";
+import StudioBackdrop from "@/components/StudioBackdrop";
+import BroadcastLoader from "@/components/BroadcastLoader";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -54,6 +56,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <MotionConfig reducedMotion="user">
           <PlayerProvider>
+            <StudioBackdrop />
+            <BroadcastLoader />
             <Intro />
             <DesktopNav />
             <main>
